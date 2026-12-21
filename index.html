@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:#fff;padding:15px}.card{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:14px}.big{font-size:32px;font-weight:900;color:#facc15;text-align:center}button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer}input{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;color:#000}.green{background:#22c55e}.blue{background:#3b82f6;color:#fff}.yellow{background:#facc15}.red{background:#ef4444;color:#fff}.gray{background:#475569;color:#fff}.small{font-size:13px;color:#cbd5e1;text-align:center}.hidden{display:none}.row{display:flex;gap:8px}.row button{flex:1}.center{text-align:center}
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:#fff;padding:15px}.card{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:14px}.big{font-size:32px;font-weight:900;color:#facc15;text-align:center}button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer}input{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;color:#000}.green{background:#22c55e}.blue{background:#3b82f6;color:#fff}.yellow{background:#facc15}.red{background:#ef4444;color:#fff}.small{font-size:13px;color:#cbd5e1;text-align:center}.hidden{display:none}.center{text-align:center}iframe{border-radius:12px;background:#000}
 </style>
 </head>
 <body>
@@ -17,7 +17,7 @@
 <h2 class="center">💰 Earn App - Login</h2>
 <input id="email" type="email" placeholder="Email likho">
 <input id="pass" type="password" placeholder="Password likho">
-<input id="refInput" type="text" placeholder="Refer Code (thakle dao, na thakle khali)">
+<input id="refInput" type="text" placeholder="Refer Code (thakle dao)">
 <button class="green" onclick="signup()">Sign Up</button>
 <button class="blue" onclick="login()">Login</button>
 <p class="small" id="authMsg"></p>
@@ -26,7 +26,12 @@
 <div id="appBox" class="hidden">
 <div class="card"><div class="small">TOMAR BALANCE</div><div class="big"><span id="coins">0</span> 🪙</div><div class="small" id="userEmail"></div><div class="small">1 Coin = 1 Taka | Min Withdraw 500</div><button class="red" onclick="logout()">Logout</button></div>
 
-<div class="card"><h3>🎬 Daily Video - 50 Coin</h3><p class="small">Video dekhle 50 coin paba. Din e 1 bar.</p><button class="yellow" id="videoBtn" onclick="watchVideo()">▶ Video Dekho</button><p class="small" id="videoMsg"></p></div>
+<div class="card"><h3>🎬 Daily Video - 50 Coin</h3>
+<div id="videoWrap">
+<iframe id="ytVideo" width="100%" height="200" src="https://www.youtube.com/embed/aqz-KE-bpKQ?enablejsapi=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+</div>
+<button class="yellow" id="videoBtn" onclick="watchVideo()">▶ Video Dekho - 10 Sec Dekhle 50 Coin</button>
+<p class="small" id="videoMsg"></p></div>
 
 <div class="card"><h3>✅ Daily Tasks</h3>
 <button class="blue" onclick="doTask('task1',20)">Task 1 - App Open koro (+20)</button>
@@ -55,10 +60,7 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 let currentUser=null, userData={coins:0,myCode:'',tasks:{},lastVideo:''};
-let myCode='';
-
 function genCode(){return 'EARN'+Math.floor(1000+Math.random()*9000)}
-
 async function signup(){
   let e=document.getElementById('email').value.trim();
   let p=document.getElementById('pass').value.trim();
@@ -67,12 +69,9 @@ async function signup(){
   if(p.length<6) return document.getElementById('authMsg').innerText='Password kompokkhe 6 digit hote hobe';
   try{
     let res=await auth.createUserWithEmailAndPassword(e,p);
-    myCode=genCode();
-    await db.collection('users').doc(res.user.uid).set({email:e,coins:50,myCode:myCode,usedRef:ref||'',tasks:{},lastVideo:'',created:Date.now()});
-    if(ref){
-      let q=await db.collection('users').where('myCode','==',ref).get();
-      if(!q.empty){ let d=q.docs[0]; await db.collection('users').doc(d.id).update({coins: firebase.firestore.FieldValue.increment(100)}); }
-    }
+    let code=genCode();
+    await db.collection('users').doc(res.user.uid).set({email:e,coins:50,myCode:code,usedRef:ref||'',tasks:{},lastVideo:'',created:Date.now()});
+    if(ref){ let q=await db.collection('users').where('myCode','==',ref).get(); if(!q.empty){ let d=q.docs[0]; await db.collection('users').doc(d.id).update({coins: firebase.firestore.FieldValue.increment(100)}); } }
     document.getElementById('authMsg').innerText='Signup hoye geche! +50 Bonus';
   }catch(err){ document.getElementById('authMsg').innerText=err.message; }
 }
@@ -84,7 +83,7 @@ async function login(){
 function logout(){ auth.signOut(); }
 async function loadUser(){
   let doc=await db.collection('users').doc(currentUser.uid).get();
-  if(doc.exists){ userData=doc.data(); } else { myCode=genCode(); userData={coins:50,myCode:myCode,tasks:{},lastVideo:'',email:currentUser.email}; await db.collection('users').doc(currentUser.uid).set(userData); }
+  if(doc.exists){ userData=doc.data(); } else { let code=genCode(); userData={coins:50,myCode:code,tasks:{},lastVideo:'',email:currentUser.email}; await db.collection('users').doc(currentUser.uid).set(userData); }
   document.getElementById('coins').innerText=userData.coins||0;
   document.getElementById('myCode').innerText=userData.myCode||'...';
   document.getElementById('userEmail').innerText=currentUser.email;
@@ -93,15 +92,25 @@ async function loadUser(){
 async function save(){ await db.collection('users').doc(currentUser.uid).update({coins:userData.coins,tasks:userData.tasks,lastVideo:userData.lastVideo}); document.getElementById('coins').innerText=userData.coins; }
 function checkVideo(){
   let today=new Date().toDateString();
-  if(userData.lastVideo===today){ document.getElementById('videoBtn').disabled=true; document.getElementById('videoBtn').innerText='Ajker Video Dekha Sesh ✅'; document.getElementById('videoMsg').innerText='Kal abar paba'; }
+  if(userData.lastVideo===today){
+    document.getElementById('videoBtn').disabled=true;
+    document.getElementById('videoBtn').innerText='Ajker Video Dekha Sesh ✅';
+    document.getElementById('videoMsg').innerText='Kal abar paba';
+    document.getElementById('videoWrap').innerHTML='<p class="small" style="font-size:20px">🔒 Ajker Video Sesh</p>';
+  }
 }
 function watchVideo(){
   let today=new Date().toDateString();
   if(userData.lastVideo===today) return alert('Ajke hoye geche!');
-  document.getElementById('videoMsg').innerText='Video cholche... 10 sec wait koro';
   document.getElementById('videoBtn').disabled=true;
-  window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ','_blank');
-  setTimeout(async()=>{ userData.coins+=50; userData.lastVideo=today; await save(); checkVideo(); document.getElementById('videoMsg').innerText='50 Coin paiso! 🎉'; },10000);
+  document.getElementById('videoBtn').innerText='Video Cholche... 10 Sec Wait Koro ⏳';
+  document.getElementById('videoMsg').innerText='Video ta Play kore 10 sec dekho';
+  setTimeout(async()=>{
+    userData.coins+=50; userData.lastVideo=today; await save();
+    document.getElementById('videoWrap').innerHTML='<p class="small" style="font-size:20px">🔒 Video Sesh - 50 Coin Paiso 🎉</p>';
+    document.getElementById('videoBtn').innerText='Ajker Video Dekha Sesh ✅';
+    document.getElementById('videoMsg').innerText='50 Coin paiso! 🎉 Kal abar paba';
+  },10000);
 }
 async function doTask(id,amt){
   let today=new Date().toDateString();
