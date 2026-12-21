@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earn App - টাকা ইনকাম</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:15px}
+.card{background:#fff;border-radius:15px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+.top{background:linear-gradient(135deg,#00b894,#0984e3);color:#fff;text-align:center}
+.top h1{margin:5px 0}.bal{font-size:38px;font-weight:900}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#00b894;color:#fff;font-size:16px;font-weight:700;margin-top:8px}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
+.task{display:flex;justify-content:space-between;align-items:center}
+.task button{width:100px;background:#6c5ce7}
+.small{font-size:13px;color:#555}
+</style></head><body>
+<div class="card top"><h1>💰 Earn App</h1><p>টাস্ক করো - কয়েন জমাও - টাকা নাও</p><div class="bal"><span id="coins">0</span> 🪙</div><p>= <span id="taka">0</span> টাকা | 100 কয়েন = 10 টাকা</p></div>
+<div class="card"><h3>👤 লগইন / একাউন্ট</h3><input id="name" placeholder="তোমার নাম লিখো"><input id="phone" placeholder="বিকাশ নাম্বার"><button onclick="saveUser()">একাউন্ট সেভ করো</button><p class="small" id="welcome"></p></div>
+<div class="card"><h3>🎯 আজকের টাস্ক</h3>
+<div class="task"><span>📺 ভিডিও দেখো <br><small>+10 কয়েন</small></span><button onclick="doTask(10,'ভিডিও দেখা শেষ!')">করো</button></div><hr>
+<div class="task"><span>👍 লাইক / ফলো করো <br><small>+15 কয়েন</small></span><button onclick="doTask(15,'ফলো শেষ!')">করো</button></div><hr>
+<div class="task"><span>📅 ডেইলি চেক-ইন <br><small>+20 কয়েন</small></span><button onclick="doTask(20,'চেক-ইন হয়ে গেছে!')">করো</button></div><hr>
+<div class="task"><span>🎁 স্পিন করো <br><small>+5 থেকে 50 কয়েন</small></span><button onclick="spin()">স্পিন</button></div>
+</div>
+<div class="card"><h3>💸 টাকা তোলো (Withdraw)</h3><p class="small">মিনিমাম 500 কয়েন = 50 টাকা লাগবে</p><input id="wphone" placeholder="বিকাশ নাম্বার"><select id="method" style="width:100%;padding:12px;border-radius:10px;margin-top:8px"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select><button onclick="withdraw()" style="background:#e17055">Withdraw করো</button><p id="wmsg"></p></div>
+<div class="card"><p class="small" style="text-align:center">রেফার করো বন্ধুকে - প্রতি রেফারে 50 কয়েন! <br> তোমার লিংক: এই পেজের লিংকটি শেয়ার করো</p></div>
+<script>
+let coins = Number(localStorage.getItem('coins')||0);
+function update(){document.getElementById('coins').innerText=coins;document.getElementById('taka').innerText=(coins/10).toFixed(0);localStorage.setItem('coins',coins);}
+function doTask(n,msg){coins+=n;update();alert(msg+' +'+n+' কয়েন পাইছো!');}
+function spin(){let r=Math.floor(Math.random()*46)+5;coins+=r;update();alert('স্পিনে পাইছো '+r+' কয়েন!');}
+function saveUser(){let n=document.getElementById('name').value;localStorage.setItem('name',n);document.getElementById('welcome').innerText='স্বাগতম '+n+'! এখন টাস্ক করো।';}
+function withdraw(){if(coins<500){document.getElementById('wmsg').innerText='❌ 500 কয়েন হয় নাই! আরো টাস্ক করো।';return;}let p=document.getElementById('wphone').value;if(!p){alert('বিকাশ নাম্বার দাও');return;}coins-=500;update();document.getElementById('wmsg').innerText='✅ 50 টাকা Withdraw Request গেছে! নাম্বার: '+p+' - 24 ঘণ্টার মধ্যে পাবা।';}
+update();
+let saved=localStorage.getItem('name');if(saved)document.getElementById('welcome').innerText='স্বাগতম '+saved+'!';
+</script></body></html>
