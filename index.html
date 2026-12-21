@@ -1,61 +1,126 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Earn App - ভিডিও + রেফার</title>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Earn App</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:15px}
-.card{background:#fff;border-radius:15px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
-.top{background:linear-gradient(135deg,#00b894,#0984e3);color:#fff;text-align:center}
-.top h1{margin:5px 0}.bal{font-size:38px;font-weight:900}
-button{width:100%;padding:13px;border:0;border-radius:10px;background:#00b894;color:#fff;font-size:16px;font-weight:700;margin-top:8px}
-button:disabled{background:#636e72!important}
-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
-.task{display:flex;justify-content:space-between;align-items:center}
-.task button{width:100px;background:#6c5ce7}
-.small{font-size:13px;color:#555}.hidden{display:none}
-iframe{width:100%;height:220px;border-radius:12px;border:0}
-.refbox{background:#ffeaa7;padding:12px;border-radius:10px;word-break:break-all;font-size:13px}
-</style></head><body>
-<div id="auth" class="card"><h2>🔐 লগইন / সাইন আপ</h2>
-<input id="aName" placeholder="তোমার নাম"><input id="aEmail" placeholder="Email"><input id="aPass" type="password" placeholder="Password (6+ অক্ষর)"><input id="aPhone" placeholder="বিকাশ নাম্বার"><input id="aRef" placeholder="রেফার কোড (যদি থাকে)">
-<button onclick="signup()">🆕 নতুন একাউন্ট বানাও</button>
-<button onclick="login()" style="background:#0984e3">🔓 লগইন করো</button>
-<p id="amsg"></p></div>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#0f172a;color:#fff;padding:15px}.card{background:#1e293b;padding:16px;border-radius:16px;margin-bottom:14px}.big{font-size:32px;font-weight:900;color:#facc15;text-align:center}button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;margin-top:8px;cursor:pointer}input{width:100%;padding:12px;border-radius:10px;border:0;margin-top:8px;color:#000}.green{background:#22c55e}.blue{background:#3b82f6;color:#fff}.yellow{background:#facc15}.red{background:#ef4444;color:#fff}.gray{background:#475569;color:#fff}.small{font-size:13px;color:#cbd5e1;text-align:center}.hidden{display:none}.row{display:flex;gap:8px}.row button{flex:1}.center{text-align:center}
+</style>
+</head>
+<body>
 
-<div id="app" class="hidden">
-<div class="card top"><h1>💰 Earn App</h1><p id="welcome"></p><div class="bal"><span id="coins">0</span> 🪙</div><p>= <span id="taka">0</span> টাকা | 100 কয়েন = 10 টাকা</p><button onclick="logout()" style="background:#fff;color:#e17055;width:120px;padding:8px">Logout</button></div>
-
-<div class="card"><h3>📺 ভিডিও দেখে ইনকাম</h3>
-<iframe src="https://www.youtube.com/embed/2g5xkLqIelU" allowfullscreen></iframe>
-<p class="small">দিনে ১ বার ভিডিও দেখে 10 কয়েন পাবা।</p>
-<button id="videoBtn" onclick="watchVideo()" style="background:#e17055">✅ ভিডিও দেখা শেষ - 10 কয়েন নাও</button>
-<p id="videoMsg" class="small"></p></div>
-
-<div class="card"><h3>🎯 আরো টাস্ক</h3>
-<div class="task"><span>👍 লাইক / ফলো <br><small>+15 কয়েন</small></span><button onclick="doTask(15,'ফলো শেষ!')">করো</button></div><hr>
-<div class="task"><span>📅 ডেইলি চেক-ইন <br><small>+20 কয়েন</small></span><button onclick="doTask(20,'চেক-ইন শেষ!')">করো</button></div><hr>
-<div class="task"><span>🎁 স্পিন <br><small>+5 থেকে 50</small></span><button onclick="spin()">স্পিন</button></div></div>
-
-<div class="card"><h3>👥 রেফার করে ইনকাম - প্রতি বন্ধুতে 50 কয়েন!</h3>
-<p class="small">তোমার রেফার লিংক:</p><div class="refbox" id="reflink"></div>
-<button onclick="copyRef()" style="background:#6c5ce7">📋 লিংক কপি করো</button>
-<p class="small">বন্ধু তোমার লিংক দিয়ে একাউন্ট বানালে তুমি 50 কয়েন পাবা, সেও 20 কয়েন বোনাস পাবে।</p></div>
-
-<div class="card"><h3>💸 টাকা তোলো</h3><p class="small">মিনিমাম 500 কয়েন = 50 টাকা</p><input id="wphone" placeholder="বিকাশ নাম্বার"><select id="method" style="width:100%;padding:12px;border-radius:10px;margin-top:8px"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select><button onclick="withdraw()" style="background:#e17055">Withdraw করো</button><p id="wmsg"></p></div>
+<div id="authBox" class="card">
+<h2 class="center">💰 Earn App - Login</h2>
+<input id="email" type="email" placeholder="Email likho">
+<input id="pass" type="password" placeholder="Password likho">
+<input id="refInput" type="text" placeholder="Refer Code (thakle dao, na thakle khali)">
+<button class="green" onclick="signup()">Sign Up</button>
+<button class="blue" onclick="login()">Login</button>
+<p class="small" id="authMsg"></p>
 </div>
+
+<div id="appBox" class="hidden">
+<div class="card"><div class="small">TOMAR BALANCE</div><div class="big"><span id="coins">0</span> 🪙</div><div class="small" id="userEmail"></div><div class="small">1 Coin = 1 Taka | Min Withdraw 500</div><button class="red" onclick="logout()">Logout</button></div>
+
+<div class="card"><h3>🎬 Daily Video - 50 Coin</h3><p class="small">Video dekhle 50 coin paba. Din e 1 bar.</p><button class="yellow" id="videoBtn" onclick="watchVideo()">▶ Video Dekho</button><p class="small" id="videoMsg"></p></div>
+
+<div class="card"><h3>✅ Daily Tasks</h3>
+<button class="blue" onclick="doTask('task1',20)">Task 1 - App Open koro (+20)</button>
+<button class="blue" onclick="doTask('task2',30)">Task 2 - Friend ke share koro (+30)</button>
+<button class="blue" onclick="doTask('task3',50)">Task 3 - 1 min wait koro (+50)</button>
+<p class="small" id="taskMsg"></p></div>
+
+<div class="card"><h3>👥 Refer & Earn - 100 Coin</h3><p class="small">Tomar Code:</p><h2 class="center" id="myCode">...</h2><button class="green" onclick="copyCode()">Copy Code</button><p class="small">Bondhu tomar code diye signup korle tumi 100 paba</p></div>
+
+<div class="card"><h3>💸 Withdraw</h3>
+<input id="bkash" placeholder="bKash / Nagad Number">
+<button class="green" onclick="withdraw()">Withdraw Request</button>
+<p class="small" id="wdMsg"></p></div>
+</div>
+
 <script>
-let cur=localStorage.getItem('curUser');
-function getU(){return JSON.parse(localStorage.getItem('user_'+cur));}
-function saveU(u){localStorage.setItem('user_'+cur,JSON.stringify(u));}
-function showApp(){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');let u=getU();document.getElementById('welcome').innerText='স্বাগতম '+u.name+' ('+u.email+')';document.getElementById('reflink').innerText=location.origin+location.pathname+'?ref='+u.email;update();checkVideoBtn();}
-function signup(){let n=document.getElementById('aName').value,e=document.getElementById('aEmail').value,p=document.getElementById('aPass').value,ph=document.getElementById('aPhone').value,rf=document.getElementById('aRef').value||new URLSearchParams(location.search).get('ref');if(!n||!e||!p||!ph){alert('সব ঘর পূরণ করো!');return;}if(p.length<6){alert('Password 6+ হতে হবে!');return;}if(localStorage.getItem('user_'+e)){alert('আগেই একাউন্ট আছে! লগইন করো');return;}let bonus=0;if(rf&&rf!==e){let rd=localStorage.getItem('user_'+rf);if(rd){let ru=JSON.parse(rd);ru.coins+=50;localStorage.setItem('user_'+rf,JSON.stringify(ru));bonus=20;alert('রেফার বোনাস! তুমি 20 কয়েন পাইছো, তোমার বন্ধু 50 কয়েন পাইছে!');}}localStorage.setItem('user_'+e,JSON.stringify({name:n,email:e,pass:p,phone:ph,coins:bonus}));localStorage.setItem('curUser',e);cur=e;alert('একাউন্ট হয়ে গেছে!');showApp();}
-function login(){let e=document.getElementById('aEmail').value,p=document.getElementById('aPass').value;let d=localStorage.getItem('user_'+e);if(!d){document.getElementById('amsg').innerText='❌ একাউন্ট নাই! সাইন আপ করো';return;}let u=JSON.parse(d);if(u.pass!==p){document.getElementById('amsg').innerText='❌ Password ভুল!';return;}localStorage.setItem('curUser',e);cur=e;showApp();}
-function logout(){localStorage.removeItem('curUser');location.reload();}
-function update(){let u=getU();document.getElementById('coins').innerText=u.coins;document.getElementById('taka').innerText=(u.coins/10).toFixed(0);}
-function doTask(n,msg){let u=getU();u.coins+=n;saveU(u);update();alert(msg+' +'+n+' কয়েন!');}
-function watchVideo(){let today=new Date().toDateString();let last=localStorage.getItem('lastVideo_'+cur);if(last===today){alert('আজকের ভিডিও শেষ! আগামীকাল আবার দেখতে পারবা।');return;}localStorage.setItem('lastVideo_'+cur,today);doTask(10,'ভিডিও দেখা শেষ!');checkVideoBtn();}
-function checkVideoBtn(){let today=new Date().toDateString();let last=localStorage.getItem('lastVideo_'+cur);if(last===today){let b=document.getElementById('videoBtn');b.innerText='🔒 আজকের জন্য শেষ - কালকে আবার';b.disabled=true;document.getElementById('videoMsg').innerText='তুমি আজ ভিডিও দেখে ফেলছো। আগামীকাল আবার চেষ্টা করো।';}}
-function spin(){let r=Math.floor(Math.random()*46)+5;let u=getU();u.coins+=r;saveU(u);update();alert('স্পিনে পাইছো '+r+' কয়েন!');}
-function copyRef(){let t=document.getElementById('reflink').innerText;navigator.clipboard.writeText(t);alert('লিংক কপি হয়ে গেছে! বন্ধুকে পাঠাও');}
-function withdraw(){let u=getU();if(u.coins<500){document.getElementById('wmsg').innerText='❌ 500 কয়েন হয় নাই!';return;}let p=document.getElementById('wphone').value;if(!p){alert('বিকাশ নাম্বার দাও');return;}u.coins-=500;saveU(u);update();document.getElementById('wmsg').innerText='✅ 50 টাকা Request গেছে! নাম্বার: '+p;}
-if(cur) showApp();
-</script></body></html>
+const firebaseConfig = {
+  apiKey: "AIzaSyCVUN63b8c3dXhPmVeJJVQMuktzncaEJQk",
+  authDomain: "earn-app-dfebe.firebaseapp.com",
+  projectId: "earn-app-dfebe",
+  storageBucket: "earn-app-dfebe.firebasestorage.app",
+  messagingSenderId: "183550885052",
+  appId: "1:183550885052:web:e23d1aad0dd4425dec64b9"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let currentUser=null, userData={coins:0,myCode:'',tasks:{},lastVideo:''};
+let myCode='';
+
+function genCode(){return 'EARN'+Math.floor(1000+Math.random()*9000)}
+
+async function signup(){
+  let e=document.getElementById('email').value.trim();
+  let p=document.getElementById('pass').value.trim();
+  let ref=document.getElementById('refInput').value.trim().toUpperCase();
+  if(!e||!p) return document.getElementById('authMsg').innerText='Email + Password dao';
+  if(p.length<6) return document.getElementById('authMsg').innerText='Password kompokkhe 6 digit hote hobe';
+  try{
+    let res=await auth.createUserWithEmailAndPassword(e,p);
+    myCode=genCode();
+    await db.collection('users').doc(res.user.uid).set({email:e,coins:50,myCode:myCode,usedRef:ref||'',tasks:{},lastVideo:'',created:Date.now()});
+    if(ref){
+      let q=await db.collection('users').where('myCode','==',ref).get();
+      if(!q.empty){ let d=q.docs[0]; await db.collection('users').doc(d.id).update({coins: firebase.firestore.FieldValue.increment(100)}); }
+    }
+    document.getElementById('authMsg').innerText='Signup hoye geche! +50 Bonus';
+  }catch(err){ document.getElementById('authMsg').innerText=err.message; }
+}
+async function login(){
+  let e=document.getElementById('email').value.trim();
+  let p=document.getElementById('pass').value.trim();
+  try{ await auth.signInWithEmailAndPassword(e,p); }catch(err){ document.getElementById('authMsg').innerText=err.message; }
+}
+function logout(){ auth.signOut(); }
+async function loadUser(){
+  let doc=await db.collection('users').doc(currentUser.uid).get();
+  if(doc.exists){ userData=doc.data(); } else { myCode=genCode(); userData={coins:50,myCode:myCode,tasks:{},lastVideo:'',email:currentUser.email}; await db.collection('users').doc(currentUser.uid).set(userData); }
+  document.getElementById('coins').innerText=userData.coins||0;
+  document.getElementById('myCode').innerText=userData.myCode||'...';
+  document.getElementById('userEmail').innerText=currentUser.email;
+  checkVideo();
+}
+async function save(){ await db.collection('users').doc(currentUser.uid).update({coins:userData.coins,tasks:userData.tasks,lastVideo:userData.lastVideo}); document.getElementById('coins').innerText=userData.coins; }
+function checkVideo(){
+  let today=new Date().toDateString();
+  if(userData.lastVideo===today){ document.getElementById('videoBtn').disabled=true; document.getElementById('videoBtn').innerText='Ajker Video Dekha Sesh ✅'; document.getElementById('videoMsg').innerText='Kal abar paba'; }
+}
+function watchVideo(){
+  let today=new Date().toDateString();
+  if(userData.lastVideo===today) return alert('Ajke hoye geche!');
+  document.getElementById('videoMsg').innerText='Video cholche... 10 sec wait koro';
+  document.getElementById('videoBtn').disabled=true;
+  window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ','_blank');
+  setTimeout(async()=>{ userData.coins+=50; userData.lastVideo=today; await save(); checkVideo(); document.getElementById('videoMsg').innerText='50 Coin paiso! 🎉'; },10000);
+}
+async function doTask(id,amt){
+  let today=new Date().toDateString();
+  if(userData.tasks[id]===today) return document.getElementById('taskMsg').innerText='Ei task ajke hoye geche';
+  userData.tasks[id]=today; userData.coins+=amt; await save(); document.getElementById('taskMsg').innerText=amt+' Coin paiso! 🎉';
+}
+function copyCode(){ navigator.clipboard.writeText(userData.myCode); alert('Code copy hoye geche: '+userData.myCode); }
+async function withdraw(){
+  let num=document.getElementById('bkash').value.trim();
+  if(!num) return document.getElementById('wdMsg').innerText='Number dao';
+  if(userData.coins<500) return document.getElementById('wdMsg').innerText='500 coin lagbe! Tomar ache '+userData.coins;
+  await db.collection('withdraws').add({email:currentUser.email,uid:currentUser.uid,coins:userData.coins,number:num,time:Date.now(),status:'pending'});
+  userData.coins=0; await save();
+  document.getElementById('wdMsg').innerText='Withdraw Request Pathano Hoye Geche! ✅ 24h er moddhe paba.';
+}
+auth.onAuthStateChanged(async(u)=>{
+  if(u){ currentUser=u; document.getElementById('authBox').classList.add('hidden'); document.getElementById('appBox').classList.remove('hidden'); await loadUser(); }
+  else{ currentUser=null; document.getElementById('authBox').classList.remove('hidden'); document.getElementById('appBox').classList.add('hidden'); }
+});
+</script>
+</body>
+</html>
