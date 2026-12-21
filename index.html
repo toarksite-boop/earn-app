@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Earn App - আসল লগইন</title>
+<title>Earn App - ভিডিও + রেফার</title>
 <style>
 *{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:15px}
 .card{background:#fff;border-radius:15px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
@@ -10,36 +10,48 @@ button{width:100%;padding:13px;border:0;border-radius:10px;background:#00b894;co
 input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}
 .task{display:flex;justify-content:space-between;align-items:center}
 .task button{width:100px;background:#6c5ce7}
-.small{font-size:13px;color:#555}
-.hidden{display:none}
+.small{font-size:13px;color:#555}.hidden{display:none}
+iframe{width:100%;height:220px;border-radius:12px;border:0}
+.refbox{background:#ffeaa7;padding:12px;border-radius:10px;word-break:break-all;font-size:13px}
 </style></head><body>
 <div id="auth" class="card"><h2>🔐 লগইন / সাইন আপ</h2>
-<input id="aName" placeholder="তোমার নাম"><input id="aEmail" placeholder="Email - যেমন: rahim@gmail.com"><input id="aPass" type="password" placeholder="Password - 6 অক্ষরের বেশি"><input id="aPhone" placeholder="বিকাশ নাম্বার">
+<input id="aName" placeholder="তোমার নাম"><input id="aEmail" placeholder="Email"><input id="aPass" type="password" placeholder="Password (6+ অক্ষর)"><input id="aPhone" placeholder="বিকাশ নাম্বার"><input id="aRef" placeholder="রেফার কোড (যদি থাকে)">
 <button onclick="signup()">🆕 নতুন একাউন্ট বানাও</button>
 <button onclick="login()" style="background:#0984e3">🔓 লগইন করো</button>
-<p class="small">একবার একাউন্ট বানালে, পরে Email + Password দিয়ে লগইন করতে হবে।</p><p id="amsg"></p></div>
+<p id="amsg"></p></div>
 
 <div id="app" class="hidden">
 <div class="card top"><h1>💰 Earn App</h1><p id="welcome"></p><div class="bal"><span id="coins">0</span> 🪙</div><p>= <span id="taka">0</span> টাকা | 100 কয়েন = 10 টাকা</p><button onclick="logout()" style="background:#fff;color:#e17055;width:120px;padding:8px">Logout</button></div>
-<div class="card"><h3>🎯 আজকের টাস্ক</h3>
-<div class="task"><span>📺 ভিডিও দেখো <br><small>+10 কয়েন</small></span><button onclick="doTask(10,'ভিডিও দেখা শেষ!')">করো</button></div><hr>
-<div class="task"><span>👍 লাইক / ফলো করো <br><small>+15 কয়েন</small></span><button onclick="doTask(15,'ফলো শেষ!')">করো</button></div><hr>
-<div class="task"><span>📅 ডেইলি চেক-ইন <br><small>+20 কয়েন</small></span><button onclick="doTask(20,'চেক-ইন হয়ে গেছে!')">করো</button></div><hr>
-<div class="task"><span>🎁 স্পিন করো <br><small>+5 থেকে 50 কয়েন</small></span><button onclick="spin()">স্পিন</button></div>
-</div>
+
+<div class="card"><h3>📺 ভিডিও দেখে ইনকাম</h3>
+<iframe src="https://www.youtube.com/embed/2g5xkLqIelU" allowfullscreen></iframe>
+<p class="small">পুরা ভিডিও দেখো, তারপর নিচে বাটনে চাপ দাও।</p>
+<button onclick="doTask(10,'ভিডিও দেখা শেষ!')" style="background:#e17055">✅ ভিডিও দেখা শেষ - 10 কয়েন নাও</button></div>
+
+<div class="card"><h3>🎯 আরো টাস্ক</h3>
+<div class="task"><span>👍 লাইক / ফলো <br><small>+15 কয়েন</small></span><button onclick="doTask(15,'ফলো শেষ!')">করো</button></div><hr>
+<div class="task"><span>📅 ডেইলি চেক-ইন <br><small>+20 কয়েন</small></span><button onclick="doTask(20,'চেক-ইন শেষ!')">করো</button></div><hr>
+<div class="task"><span>🎁 স্পিন <br><small>+5 থেকে 50</small></span><button onclick="spin()">স্পিন</button></div></div>
+
+<div class="card"><h3>👥 রেফার করে ইনকাম - প্রতি বন্ধুতে 50 কয়েন!</h3>
+<p class="small">তোমার রেফার লিংক:</p><div class="refbox" id="reflink"></div>
+<button onclick="copyRef()" style="background:#6c5ce7">📋 লিংক কপি করো</button>
+<p class="small">বন্ধু তোমার লিংক দিয়ে একাউন্ট বানালে তুমি 50 কয়েন পাবা, সেও 20 কয়েন বোনাস পাবে।</p></div>
+
 <div class="card"><h3>💸 টাকা তোলো</h3><p class="small">মিনিমাম 500 কয়েন = 50 টাকা</p><input id="wphone" placeholder="বিকাশ নাম্বার"><select id="method" style="width:100%;padding:12px;border-radius:10px;margin-top:8px"><option>বিকাশ</option><option>নগদ</option><option>রকেট</option></select><button onclick="withdraw()" style="background:#e17055">Withdraw করো</button><p id="wmsg"></p></div>
 </div>
 <script>
-let cur = localStorage.getItem('curUser');
-function showApp(){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');let u=JSON.parse(localStorage.getItem('user_'+cur));document.getElementById('welcome').innerText='স্বাগতম '+u.name+' ('+u.email+')';update();}
-function signup(){let n=document.getElementById('aName').value,e=document.getElementById('aEmail').value,p=document.getElementById('aPass').value,ph=document.getElementById('aPhone').value;if(!n||!e||!p||!ph){alert('সব ঘর পূরণ করো!');return;}if(p.length<6){alert('Password কমপক্ষে 6 অক্ষর হতে হবে!');return;}if(localStorage.getItem('user_'+e)){alert('এই Email দিয়ে আগেই একাউন্ট আছে! লগইন করো।');return;}localStorage.setItem('user_'+e,JSON.stringify({name:n,email:e,pass:p,phone:ph,coins:0}));localStorage.setItem('curUser',e);cur=e;alert('একাউন্ট হয়ে গেছে!');showApp();}
-function login(){let e=document.getElementById('aEmail').value,p=document.getElementById('aPass').value;let d=localStorage.getItem('user_'+e);if(!d){document.getElementById('amsg').innerText='❌ এই Email এ একাউন্ট নাই! আগে সাইন আপ করো।';return;}let u=JSON.parse(d);if(u.pass!==p){document.getElementById('amsg').innerText='❌ Password ভুল!';return;}localStorage.setItem('curUser',e);cur=e;showApp();}
-function logout(){localStorage.removeItem('curUser');location.reload();}
+let cur=localStorage.getItem('curUser');
 function getU(){return JSON.parse(localStorage.getItem('user_'+cur));}
 function saveU(u){localStorage.setItem('user_'+cur,JSON.stringify(u));}
+function showApp(){document.getElementById('auth').classList.add('hidden');document.getElementById('app').classList.remove('hidden');let u=getU();document.getElementById('welcome').innerText='স্বাগতম '+u.name+' ('+u.email+')';document.getElementById('reflink').innerText=location.origin+location.pathname+'?ref='+u.email;update();}
+function signup(){let n=document.getElementById('aName').value,e=document.getElementById('aEmail').value,p=document.getElementById('aPass').value,ph=document.getElementById('aPhone').value,rf=document.getElementById('aRef').value||new URLSearchParams(location.search).get('ref');if(!n||!e||!p||!ph){alert('সব ঘর পূরণ করো!');return;}if(p.length<6){alert('Password 6+ হতে হবে!');return;}if(localStorage.getItem('user_'+e)){alert('আগেই একাউন্ট আছে! লগইন করো');return;}let bonus=0;if(rf&&rf!==e){let rd=localStorage.getItem('user_'+rf);if(rd){let ru=JSON.parse(rd);ru.coins+=50;localStorage.setItem('user_'+rf,JSON.stringify(ru));bonus=20;alert('রেফার বোনাস! তুমি 20 কয়েন পাইছো, তোমার বন্ধু 50 কয়েন পাইছে!');}}localStorage.setItem('user_'+e,JSON.stringify({name:n,email:e,pass:p,phone:ph,coins:bonus}));localStorage.setItem('curUser',e);cur=e;alert('একাউন্ট হয়ে গেছে!');showApp();}
+function login(){let e=document.getElementById('aEmail').value,p=document.getElementById('aPass').value;let d=localStorage.getItem('user_'+e);if(!d){document.getElementById('amsg').innerText='❌ একাউন্ট নাই! সাইন আপ করো';return;}let u=JSON.parse(d);if(u.pass!==p){document.getElementById('amsg').innerText='❌ Password ভুল!';return;}localStorage.setItem('curUser',e);cur=e;showApp();}
+function logout(){localStorage.removeItem('curUser');location.reload();}
 function update(){let u=getU();document.getElementById('coins').innerText=u.coins;document.getElementById('taka').innerText=(u.coins/10).toFixed(0);}
 function doTask(n,msg){let u=getU();u.coins+=n;saveU(u);update();alert(msg+' +'+n+' কয়েন!');}
 function spin(){let r=Math.floor(Math.random()*46)+5;let u=getU();u.coins+=r;saveU(u);update();alert('স্পিনে পাইছো '+r+' কয়েন!');}
+function copyRef(){let t=document.getElementById('reflink').innerText;navigator.clipboard.writeText(t);alert('লিংক কপি হয়ে গেছে! বন্ধুকে পাঠাও');}
 function withdraw(){let u=getU();if(u.coins<500){document.getElementById('wmsg').innerText='❌ 500 কয়েন হয় নাই!';return;}let p=document.getElementById('wphone').value;if(!p){alert('বিকাশ নাম্বার দাও');return;}u.coins-=500;saveU(u);update();document.getElementById('wmsg').innerText='✅ 50 টাকা Request গেছে! নাম্বার: '+p;}
 if(cur) showApp();
 </script></body></html>
